@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Callaway</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230a0a0a%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial%27%3EC%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="admin-body">
+  <header class="header">
+    <div class="container admin-wrap header__inner">
+      <div class="brand">
+        <span class="brand__name brand__name--fx">Callaway</span>
+        <span class="badge badge--dark">Admin</span>
+      </div>
+      <div id="header-tools" class="header-tools hidden">
+        <span id="live-dot" class="live" title="Auto-refresh aktif"><i></i><span id="live-text">Live</span></span>
+        <button id="logout-btn" class="nav-btn" type="button">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-wrap main">
+    <!-- Login -->
+    <section id="login-card" class="card login">
+      <div class="login__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h2 class="card__title login__title">Masuk Admin</h2>
+      <p class="card__desc login__desc">Masukkan password admin (ADMIN_PASSWORD di server).</p>
+      <input id="admin-password" class="input" type="password" placeholder="Password admin" autocomplete="current-password" />
+      <div id="login-error" class="field-error hidden"></div>
+      <button id="login-btn" class="btn btn--dark" type="button">Masuk</button>
+    </section>
+
+    <!-- Panel -->
+    <div id="panel" class="hidden stack-lg">
+      <!-- Statistik -->
+      <section class="stats" aria-label="Ringkasan">
+        <div class="stat stat--amber">
+          <span class="stat__label">Perlu Verifikasi</span>
+          <strong id="st-verify" class="stat__value">0</strong>
+          <span class="stat__sub">menunggu dicek</span>
+        </div>
+        <div class="stat stat--sky">
+          <span class="stat__label">Sedang Diproses</span>
+          <strong id="st-processing" class="stat__value">0</strong>
+          <span class="stat__sub">Robux belum dikirim</span>
+        </div>
+        <div class="stat stat--green">
+          <span class="stat__label">Pendapatan Hari Ini</span>
+          <strong id="st-income-today" class="stat__value">Rp 0</strong>
+          <span id="st-income-all" class="stat__sub">Total: Rp 0</span>
+        </div>
+        <div class="stat stat--violet stat--stock">
+          <span class="stat__label">Stok Robux</span>
+          <strong id="st-stock" class="stat__value">-</strong>
+          <span id="st-stock-sub" class="stat__sub">belum dimuat</span>
+        </div>
+        <div class="stat stat--slate">
+          <span class="stat__label">Pesanan Hari Ini</span>
+          <strong id="st-today" class="stat__value">0</strong>
+          <span id="st-robux" class="stat__sub">0 Robux terkirim</span>
+        </div>
+      </section>
+
+      <!-- Tab -->
+      <nav class="tabs" role="tablist">
+        <button class="tab is-active" type="button" role="tab" data-tab="orders">Pesanan <span id="tab-badge" class="tab__badge hidden">0</span></button>
+        <button class="tab" type="button" role="tab" data-tab="settings">Rate &amp; Pengaturan</button>
+      </nav>
+
+      <!-- Tab Pesanan -->
+      <section id="tab-orders" class="card tabpane">
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search" class="input" type="search" placeholder="Cari kode / username…" autocomplete="off" />
+          </div>
+          <select id="filter-date" class="input input--select" aria-label="Rentang waktu">
+            <option value="all">Semua waktu</option>
+            <option value="today">Hari ini</option>
+            <option value="7d">7 hari terakhir</option>
+            <option value="30d">30 hari terakhir</option>
+          </select>
+          <div class="toolbar__right">
+            <label class="switch" title="Bunyi saat ada pesanan baru">
+              <input id="sound-toggle" type="checkbox" checked />
+              <span class="switch__ui"></span><span class="switch__text">Bunyi</span>
+            </label>
+            <label class="switch" title="Muat ulang otomatis tiap 20 detik">
+              <input id="auto-toggle" type="checkbox" checked />
+              <span class="switch__ui"></span><span class="switch__text">Auto</span>
+            </label>
+            <button id="refresh-btn" class="btn btn--sky btn--sm" type="button">Muat Ulang</button>
+            <button id="export-btn" class="btn btn--outline btn--sm" type="button">Ekspor CSV</button>
+          </div>
+        </div>
+
+        <div id="chips" class="chips" role="group" aria-label="Filter status"></div>
+        <div id="orders-msg" class="hint orders-msg" role="status"></div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Kode</th><th>Waktu</th><th>Username</th><th>Kontak</th><th>Robux</th><th>Total</th><th>Bayar</th><th>Bukti Bayar</th><th>Status</th><th>Aksi</th><th>Bukti Kirim Robux</th>
+              </tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+        <div id="orders-count" class="hint orders-count"></div>
+      </section>
+
+      <!-- Tab Pengaturan -->
+      <div id="tab-settings" class="tabpane hidden stack-lg">
+        <section class="card">
+          <h2 class="card__title">Rate &amp; Harga Robux</h2>
+          <p class="card__desc">Harga per Robux dipakai di halaman toko untuk menghitung total. Perubahan berlaku untuk pesanan baru.</p>
+
+          <div class="rate">
+            <div class="rate__main">
+              <label for="set-rate" class="label">Rate (Rp per 1 Robux)</label>
+              <div class="rate__input">
+                <span>Rp</span>
+                <input id="set-rate" class="input" type="number" min="1" step="1" inputmode="numeric" />
+              </div>
+              <div class="rate__quick" id="rate-quick">
+                <button type="button" class="chip" data-delta="-25">−25</button>
+                <button type="button" class="chip" data-delta="-5">−5</button>
+                <button type="button" class="chip" data-delta="5">+5</button>
+                <button type="button" class="chip" data-delta="25">+25</button>
+              </div>
+              <p id="rate-per-1000" class="hint"></p>
+            </div>
+            <div class="rate__preview">
+              <div class="rate__preview-title">Pratinjau harga</div>
+              <table class="mini">
+                <tbody id="rate-preview"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid4">
+            <div>
+              <label for="set-step" class="label">Kelipatan</label>
+              <input id="set-step" class="input" type="number" min="1" step="1" inputmode="numeric" />
+            </div>
+            <div>
+              <label for="set-min" class="label">Minimal Robux</label>
+              <input id="set-min" class="input" type="number" min="1" step="1" inputmode="numeric" />
+            </div>
+            <div>
+              <label for="set-max" class="label">Maksimal Robux</label>
+              <input id="set-max" class="input" type="number" min="1" step="1" inputmode="numeric" />
+            </div>
+            <div>
+              <label for="set-expiry" class="label">Batas bayar (menit)</label>
+              <input id="set-expiry" class="input" type="number" min="5" max="1440" step="1" inputmode="numeric" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="admin-bar">
+            <h2 class="card__title">Stok Robux</h2>
+            <span id="stock-badge" class="sbadge sbadge--expired">Nonaktif</span>
+          </div>
+          <p class="card__desc">Stok tampil di halaman toko. Jika aktif, pesanan yang melebihi stok otomatis ditolak dan tombol beli berubah jadi “Stok Habis” saat stok kosong.</p>
+          <label class="check">
+            <input id="stock-enabled" type="checkbox" />
+            <span>Aktifkan info stok &amp; batasi pesanan sesuai stok</span>
+          </label>
+          <div class="stockbox">
+            <label for="set-stock" class="label">Sisa stok (Robux)</label>
+            <div class="rate__input">
+              <input id="set-stock" class="input" type="number" min="0" step="1" inputmode="numeric" />
+              <span>Robux</span>
+            </div>
+            <div class="rate__quick" id="stock-quick">
+              <button type="button" class="chip" data-delta="-10000">−10.000</button>
+              <button type="button" class="chip" data-delta="-1000">−1.000</button>
+              <button type="button" class="chip" data-delta="1000">+1.000</button>
+              <button type="button" class="chip" data-delta="5000">+5.000</button>
+              <button type="button" class="chip" data-delta="10000">+10.000</button>
+              <button type="button" class="chip" id="stock-zero">Set habis (0)</button>
+            </div>
+            <p id="stock-updated" class="hint"></p>
+          </div>
+          <label class="check">
+            <input id="stock-auto" type="checkbox" />
+            <span>Kurangi stok otomatis saat pesanan masuk (stok kembali jika pesanan dibatalkan / kedaluwarsa)</span>
+          </label>
+        </section>
+
+        <section class="card">
+          <h2 class="card__title">Toko &amp; Kontak</h2>
+          <label class="check">
+            <input id="store-open" type="checkbox" />
+            <span>Toko buka (pembeli bisa membuat pesanan)</span>
+          </label>
+          <div>
+            <label for="announcement" class="label">Pengumuman (tampil di atas halaman, kosongkan jika tidak ada)</label>
+            <input id="announcement" class="input" type="text" maxlength="300" placeholder="Contoh: Proses sedikit lebih lama karena antrean tinggi." />
+            <div class="chips chips--tight" id="ann-templates"></div>
+          </div>
+          <div>
+            <label for="set-wa" class="label">WhatsApp CS (format 62812…, tanpa + atau 0)</label>
+            <input id="set-wa" class="input" type="text" inputmode="numeric" maxlength="16" placeholder="6281234567890" />
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="admin-bar">
+            <h2 class="card__title">Pembayaran</h2>
+            <button id="add-bank" class="btn btn--outline btn--sm" type="button">+ Tambah rekening</button>
+          </div>
+          <div>
+            <label for="qris-note" class="label">Catatan QRIS</label>
+            <input id="qris-note" class="input" type="text" maxlength="200" />
+          </div>
+          <div id="banks-list" class="banks"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card__title">Status Sistem</h2>
+          <div class="sys">
+            <div class="sys__item"><span id="sys-tg" class="dot"></span><span>Notifikasi Telegram</span></div>
+            <div class="sys__item"><span id="sys-captcha" class="dot"></span><span>CAPTCHA Turnstile</span></div>
+          </div>
+          <div class="row">
+            <button id="tg-test" class="btn btn--outline btn--sm" type="button">Tes Telegram</button>
+          </div>
+        </section>
+
+        <div class="savebar">
+          <span id="config-msg" class="hint savebar__msg" role="status"></span>
+          <button id="reset-config" class="btn btn--outline" type="button">Batalkan perubahan</button>
+          <button id="save-config" class="btn btn--dark" type="button">Simpan Semua</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <dialog id="img-modal" class="modal">
+    <div class="modal__head">
+      <h2 id="img-title" class="modal__title">Bukti</h2>
+      <button class="modal__close" type="button" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal__body">
+      <img id="img-view" class="proof-full" alt="Bukti" />
+    </div>
+  </dialog>
+
+  <script src="image-util.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

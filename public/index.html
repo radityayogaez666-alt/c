@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Callaway — Top-Up Robux Cepat &amp; Simpel via Username</title>
+  <meta name="description" content="Top-up Robux cepat dan simpel via username Roblox. Tentukan sendiri jumlah Robux, bayar dengan QRIS atau Transfer Bank, dan pantau status pesanan kapan saja." />
+  <meta name="theme-color" content="#059669" />
+  <link rel="canonical" href="__SITE_URL__/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Callaway" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:title" content="Callaway — Top-Up Robux Cepat &amp; Simpel" />
+  <meta property="og:description" content="Top-up Robux via username. Bayar dengan QRIS atau Transfer Bank, status pesanan bisa dipantau." />
+  <meta property="og:url" content="__SITE_URL__/" />
+  <meta property="og:image" content="__SITE_URL__/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Callaway — Top-Up Robux Cepat &amp; Simpel" />
+  <meta name="twitter:description" content="Top-up Robux via username. Bayar dengan QRIS atau Transfer Bank." />
+  <meta name="twitter:image" content="__SITE_URL__/assets/og-image.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230a0a0a%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial%27%3EC%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Banner pengumuman / toko tutup (diatur dari panel admin) -->
+  <div id="announce" class="announce hidden" role="status"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header__inner">
+      <div class="brand">
+        <div>
+          <span class="brand__name brand__name--fx">Callaway</span>
+          <span class="badge">Top-Up Cepat</span>
+        </div>
+      </div>
+      <nav class="header__nav">
+        <button id="status-open" class="nav-btn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Cek Pesanan</span>
+        </button>
+        <button id="faq-open" class="nav-btn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          <span>FAQ</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main">
+    <!-- Pesan info -->
+    <div id="info-box" class="info hidden"></div>
+
+    <!-- 1. Username + jumlah Robux (bisa lebih dari satu penerima) -->
+    <section class="card">
+      <div>
+        <h2 class="card__title">Username Roblox</h2>
+        <p id="recipients-desc" class="card__desc">Masukkan username Roblox tujuan pengiriman Robux. Bisa lebih dari satu (maks. 5 username) dalam satu pesanan.</p>
+      </div>
+
+      <div id="recipients" class="recipients"></div>
+      <datalist id="dl-username"></datalist>
+
+      <div class="row recipients__actions">
+        <button id="add-recipient" class="btn btn--outline" type="button">+ Tambah username</button>
+        <button id="check-btn" class="btn btn--sky" type="button">Cek Semua Akun</button>
+      </div>
+    </section>
+
+    <!-- 2. Info jumlah Robux & total harga -->
+    <section class="card">
+      <div>
+        <h2 class="card__title">Jumlah Robux</h2>
+        <p class="card__desc">Isi jumlah Robux untuk setiap username di atas. Harga dihitung otomatis.</p>
+      </div>
+
+      <div class="amount">
+        <div id="stock-pill" class="stock hidden" role="status"></div>
+        <span id="custom-label" class="label">Jumlah Robux per username</span>
+        <div id="custom-error" class="field-error hidden"></div>
+
+        <div class="amount__price">
+          <span class="muted">Total harga</span>
+          <strong id="amount-price" class="amount__price-value">-</strong>
+        </div>
+        <p id="custom-price-hint" class="hint"></p>
+      </div>
+    </section>
+
+    <!-- 3. Metode bayar -->
+    <section class="card">
+      <h2 class="card__title">Metode Bayar</h2>
+      <div class="stack stack--sm">
+        <button type="button" data-payment="QRIS" class="option option--sky option--inline is-active">
+          <span class="option__title">QRIS</span>
+          <span class="option__note">Semua E-Wallet &amp; Bank</span>
+        </button>
+        <button type="button" data-payment="Transfer Bank" class="option option--sky option--inline">
+          <span class="option__title">Transfer Bank</span>
+          <span class="option__note">BCA, BRI, Mandiri, BNI</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3b. Kontak pembeli -->
+    <section class="card">
+      <div>
+        <h2 class="card__title">Kontak Kamu</h2>
+        <p class="card__desc">Kami hanya menghubungi jika ada masalah pada pesananmu.</p>
+      </div>
+
+      <div class="stack stack--sm">
+        <div>
+          <label for="wa-input" class="label">Nomor WhatsApp <span class="req">*wajib</span></label>
+          <input id="wa-input" class="input" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 081234567890" autocomplete="off" list="dl-wa" />
+          <datalist id="dl-wa"></datalist>
+          <div id="wa-error" class="field-error hidden"></div>
+        </div>
+        <div>
+          <label for="email-input" class="label">Email <span class="opt">(opsional)</span></label>
+          <input id="email-input" class="input" type="email" inputmode="email" maxlength="100" placeholder="Contoh: nama@email.com" autocomplete="off" list="dl-email" />
+          <datalist id="dl-email"></datalist>
+          <div id="email-error" class="field-error hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Ringkasan + pembayaran -->
+    <section class="card">
+      <h2 class="card__title">Ringkasan Pesanan</h2>
+
+      <div class="summary">
+        <div class="summary__row">
+          <span class="muted">Username</span>
+          <span id="summary-username" class="summary__value summary__value--multi">-</span>
+        </div>
+        <div class="summary__row">
+          <span class="muted">Jumlah Robux</span>
+          <span id="summary-robux" class="summary__value">-</span>
+        </div>
+        <div class="summary__row">
+          <span class="muted">Metode Bayar</span>
+          <span id="summary-methods" class="summary__value">QRIS</span>
+        </div>
+        <div class="summary__row summary__row--total">
+          <span class="summary__total-label">Total Bayar</span>
+          <span id="summary-total" class="summary__total">-</span>
+        </div>
+      </div>
+
+      <div id="captcha" class="captcha hidden"></div>
+
+      <button id="buy-btn" class="btn btn--green btn--block" type="button">Beli Sekarang</button>
+      <p class="terms-note">
+        Dengan menekan tombol di atas, Anda menyetujui
+        <button type="button" class="link-btn link-btn--inline" data-open-doc="terms-modal">Syarat &amp; Ketentuan</button> kami.
+      </p>
+    </section>
+
+    <!-- Panel pembayaran: pop-up seperti FAQ (muncul setelah pesanan dibuat) -->
+    <dialog id="confirmation-box" class="modal modal--order" aria-label="Pembayaran pesanan">
+      <div class="modal__head">
+        <div class="confirm__head">
+          <span id="conf-status" class="status-badge">Menunggu Pembayaran</span>
+          <span class="codebox">
+            <span id="conf-code" class="confirm__code">CALL-00000000</span>
+            <button id="conf-copy" class="copy-btn copy-btn--icon" type="button" title="Salin" aria-label="Salin kode pesanan"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+          </span>
+        </div>
+        <button class="modal__close" type="button" data-close aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal__body confirm__content">
+
+        <div class="confirm__body">
+          <div class="summary__row">
+            <span class="muted">Username Roblox:</span>
+            <span id="conf-username" class="strong strong--multi">-</span>
+          </div>
+          <div class="summary__row">
+            <span class="muted">Jumlah Robux:</span>
+            <span id="conf-package" class="strong">-</span>
+          </div>
+          <div class="summary__row">
+            <span class="muted">Metode Bayar:</span>
+            <span id="conf-payment" class="strong">-</span>
+          </div>
+          <div class="summary__row">
+            <span class="muted">Total Bayar:</span>
+            <span id="conf-total" class="strong strong--green">-</span>
+          </div>
+        </div>
+
+        <div id="pay-countdown-wrap" class="countdown">
+          Selesaikan pembayaran dalam <strong id="pay-countdown">--:--</strong>
+        </div>
+
+        <div id="pay-instructions" class="pay-box"></div>
+
+        <!-- Bukti kirim Robux (diunggah admin) -->
+        <div id="delivery-proof" class="delivery-proof hidden">
+          <div class="delivery-proof__title">✅ Bukti pengiriman Robux</div>
+          <a id="delivery-proof-link" href="#" target="_blank" rel="noopener">
+            <img id="delivery-proof-img" class="delivery-proof__img" alt="Bukti pengiriman Robux" />
+          </a>
+          <p class="delivery-proof__note">Ketuk gambar untuk memperbesar.</p>
+        </div>
+
+        <!-- Unggah bukti bayar -->
+        <div id="proof-box" class="proof hidden">
+          <div id="proof-form">
+            <div class="proof__head">
+              <div class="proof__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2V2l-3 2-3-2-3 2-3-2-3 2z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>
+              </div>
+              <div>
+                <div class="proof__title">Unggah Bukti Bayar</div>
+                <div class="proof__sub">Pembayaran sudah kami catat. Unggah bukti (opsional) agar verifikasi lebih cepat.</div>
+              </div>
+            </div>
+
+            <input id="proof-input" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" tabindex="-1" />
+
+            <div id="proof-drop" class="dropzone" role="button" tabindex="0" aria-label="Pilih gambar bukti bayar">
+              <div id="dz-empty" class="dropzone__empty">
+                <svg class="dropzone__icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+                <div class="dropzone__main"><strong>Ketuk untuk pilih gambar</strong><span class="dropzone__desktop"> atau seret ke sini</span></div>
+                <div class="dropzone__sub">Screenshot bukti transfer • JPG, PNG, WebP • maks. 12 MB</div>
+              </div>
+
+              <div id="dz-file" class="dropzone__file hidden">
+                <img id="proof-preview" class="dropzone__thumb" alt="Pratinjau bukti bayar" />
+                <div class="dropzone__info">
+                  <div id="proof-filename" class="dropzone__name">-</div>
+                  <div id="proof-filesize" class="dropzone__size">-</div>
+                  <button id="proof-change" class="dropzone__link" type="button">Ganti gambar</button>
+                </div>
+                <button id="proof-remove" class="dropzone__remove" type="button" aria-label="Hapus gambar">✕</button>
+              </div>
+            </div>
+
+            <div id="proof-msg" class="proof__msg hidden" role="alert"></div>
+
+            <div class="proof__actions">
+              <button id="proof-upload-btn" class="btn btn--sky" type="button" disabled>Unggah Bukti</button>
+              <span class="proof__note">🔒 Hanya admin yang bisa melihat bukti ini. </span>
+            </div>
+          </div>
+
+          <div id="proof-done" class="proof-done hidden">
+            <span class="proof-done__icon" aria-hidden="true">✓</span>
+            <div>
+              <div class="proof-done__title">Bukti bayar terkirim</div>
+              <div class="proof-done__sub">Terima kasih! Admin akan segera memverifikasi pembayaranmu.</div>
+            </div>
+          </div>
+        </div>
+
+        <p id="conf-message" class="confirm__note"></p>
+        <div id="order-error" class="proof__msg proof__msg--error hidden" role="alert"></div>
+
+        <div class="confirm__actions">
+          <button id="paid-btn" class="btn btn--green" type="button">Saya Sudah Bayar</button>
+          <a id="wa-confirm" class="btn btn--outline btn--link" href="#" target="_blank" rel="noopener">Konfirmasi via WhatsApp</a>
+          <button id="reset-order-btn" class="btn btn--outline" type="button">Pesan Lagi</button>
+        </div>
+        <p class="confirm__hint">Simpan kode pesanan Anda. Status bisa dicek kapan saja lewat tombol <strong>Cek Pesanan</strong> di atas.</p>
+      </div>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__grid">
+        <div class="site-footer__about">
+          <div class="brand">
+            <span class="brand__name brand__name--fx">Callaway</span>
+          </div>
+          <p>Top-up Robux simpel, cepat, dan jelas. Cukup masukkan username, isi jumlah Robux, lalu bayar.</p>
+        </div>
+
+        <div>
+          <h3 class="site-footer__title">Bantuan</h3>
+          <ul class="site-footer__list">
+            <li><button type="button" class="link-btn" data-open-faq>Pertanyaan Umum (FAQ)</button></li>
+            <li><button type="button" class="link-btn" data-open-status>Cek Status Pesanan</button></li>
+            <li><a data-wa href="#" target="_blank" rel="noopener">Hubungi CS via WhatsApp</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="site-footer__title">Informasi</h3>
+          <ul class="site-footer__list">
+            <li><button type="button" class="link-btn" data-open-doc="terms-modal">Syarat &amp; Ketentuan</button></li>
+            <li><button type="button" class="link-btn" data-open-doc="privacy-modal">Kebijakan Privasi</button></li>
+          </ul>
+          <div class="pay-tags">
+            <span class="pay-tag">QRIS</span>
+            <span class="pay-tag">Transfer Bank</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="site-footer__bottom">
+        <span>© <span id="year">2026</span> Callaway. Semua hak dilindungi.</span>
+        <span>Callaway tidak berafiliasi dengan Roblox Corporation.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal FAQ -->
+  <dialog id="faq-modal" class="modal">
+    <div class="modal__head">
+      <h2 class="modal__title">Pertanyaan Umum (FAQ)</h2>
+      <button class="modal__close" type="button" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal__body">
+      <details class="faq" open>
+        <summary>Bagaimana cara top-up Robux?</summary>
+        <p>Masukkan username Roblox (bisa sampai 5 username dalam satu pesanan, masing-masing dengan jumlah Robux sendiri) lalu klik Cek Semua Akun, pilih metode bayar, dan klik Beli Sekarang. Lalu bayar sesuai petunjuk, klik "Saya Sudah Bayar", dan (opsional) unggah bukti bayar.</p>
+      </details>
+      <details class="faq">
+        <summary>Apakah saya perlu memberikan password?</summary>
+        <p>Tidak. Pengiriman dilakukan via username, jadi kami tidak pernah meminta password atau kode verifikasi akun Anda.</p>
+      </details>
+      <details class="faq">
+        <summary>Bagaimana cara mengecek status pesanan?</summary>
+        <p>Klik tombol Cek Pesanan di bagian atas halaman, lalu masukkan kode pesanan Anda (contoh: CALL-7K2M9QXA).</p>
+      </details>
+      <details class="faq">
+        <summary>Metode pembayaran apa saja yang tersedia?</summary>
+        <p>Saat ini tersedia QRIS (semua e-wallet dan mobile banking) serta Transfer Bank.</p>
+      </details>
+      <details class="faq">
+        <summary>Kenapa jumlah Robux harus kelipatan 100?</summary>
+        <p>Agar perhitungan harga rapi dan pengiriman lebih mudah. Contoh yang bisa dipakai: 100, 500, 1.000, 2.500.</p>
+      </details>
+      <details class="faq">
+        <summary>Cek Akun menampilkan "Username salah", kenapa?</summary>
+        <p>Pastikan penulisan username sama persis dengan di Roblox (bukan display name). Username hanya berisi huruf, angka, dan underscore.</p>
+      </details>
+      <details class="faq">
+        <summary>Pesanan saya kedaluwarsa, bagaimana?</summary>
+        <p>Pesanan yang tidak dibayar sebelum batas waktu otomatis kedaluwarsa. Anda cukup membuat pesanan baru. Jika sudah terlanjur membayar, segera hubungi CS dengan bukti bayar.</p>
+      </details>
+    </div>
+    <div class="modal__foot">
+      <span>Belum terjawab?</span>
+      <a class="nav-btn nav-btn--primary" data-wa href="#" target="_blank" rel="noopener">Chat CS</a>
+    </div>
+  </dialog>
+
+  <!-- Modal Cek Pesanan -->
+  <dialog id="status-modal" class="modal">
+    <div class="modal__head">
+      <h2 class="modal__title">Cek Status Pesanan</h2>
+      <button class="modal__close" type="button" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal__body">
+      <label for="status-code" class="label">Kode Pesanan</label>
+      <div class="row">
+        <input id="status-code" class="input" type="text" maxlength="13" placeholder="CALL-XXXXXXXX" autocomplete="off" />
+        <button id="status-check" class="btn btn--sky" type="button">Cek</button>
+      </div>
+      <div id="status-error" class="field-error hidden"></div>
+      <div id="status-result" class="status-result hidden"></div>
+    </div>
+  </dialog>
+
+  <!-- Modal Syarat & Ketentuan -->
+  <dialog id="terms-modal" class="modal">
+    <div class="modal__head">
+      <h2 class="modal__title">Syarat &amp; Ketentuan</h2>
+      <button class="modal__close" type="button" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal__body doc">
+      <h3>1. Layanan</h3>
+      <p>Callaway adalah layanan top-up Robux. Kami tidak berafiliasi dengan, dan tidak didukung oleh, Roblox Corporation.</p>
+      <h3>2. Data pesanan</h3>
+      <p>Pembeli wajib memastikan username Roblox yang dimasukkan sudah benar. Kesalahan penulisan username adalah tanggung jawab pembeli, dan pesanan yang sudah dikirim ke akun yang salah tidak dapat dibatalkan.</p>
+      <h3>3. Pembayaran</h3>
+      <p>Pembayaran harus dilakukan sesuai total yang tertera sebelum batas waktu. Pesanan yang tidak dibayar akan kedaluwarsa otomatis.</p>
+      <h3>4. Pemrosesan</h3>
+      <p>Pesanan diproses setelah pembayaran kami verifikasi. Estimasi waktu dapat berbeda tergantung antrean dan kondisi layanan.</p>
+      <h3>5. Pembatalan &amp; pengembalian dana</h3>
+      <p>Jika pesanan tidak dapat kami proses, dana akan dikembalikan. Setelah Robux berhasil dikirim, pesanan tidak dapat dibatalkan dan tidak ada pengembalian dana.</p>
+      <h3>6. Keamanan akun</h3>
+      <p>Kami tidak pernah meminta password, kode verifikasi, atau cookie akun Roblox Anda. Abaikan pihak yang mengaku dari kami dan meminta data tersebut.</p>
+      <h3>7. Perubahan</h3>
+      <p>Harga, paket, dan ketentuan dapat berubah sewaktu-waktu tanpa pemberitahuan sebelumnya.</p>
+    </div>
+  </dialog>
+
+  <!-- Modal Kebijakan Privasi -->
+  <dialog id="privacy-modal" class="modal">
+    <div class="modal__head">
+      <h2 class="modal__title">Kebijakan Privasi</h2>
+      <button class="modal__close" type="button" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal__body doc">
+      <h3>Data yang kami simpan</h3>
+      <p>Untuk memproses pesanan, kami menyimpan username Roblox, nomor WhatsApp, email (jika diisi), jumlah Robux, metode pembayaran, total bayar, status, dan waktu pesanan.</p>
+      <h3>Data yang tidak kami minta</h3>
+      <p>Kami tidak meminta dan tidak menyimpan password atau kode verifikasi akun Roblox Anda.</p>
+      <h3>Penggunaan data</h3>
+      <p>Data hanya digunakan untuk memproses pesanan, menampilkan status pesanan, dan menghubungi Anda lewat WhatsApp atau email jika ada masalah pada pesanan. Kami tidak menjual data Anda.</p>
+      <h3>Penyimpanan di perangkat Anda</h3>
+      <p>Username, nomor WhatsApp, dan email yang pernah Anda gunakan disimpan di perangkat Anda (penyimpanan lokal browser) hanya untuk saran pengisian saat Anda mengetik. Kolom tidak terisi otomatis. Anda bisa menghapusnya lewat pengaturan browser.</p>
+      <h3>Kontak</h3>
+      <p>Untuk pertanyaan atau permintaan penghapusan data, hubungi CS melalui WhatsApp.</p>
+    </div>
+  </dialog>
+
+  <!-- Tombol CS melayang -->
+  <a id="cs-float" class="cs-float" data-wa href="#" target="_blank" rel="noopener" aria-label="Chat Customer Service">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+    <span class="cs-float__label">Chat CS</span>
+  </a>
+
+  <script src="image-util.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

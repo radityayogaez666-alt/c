@@ -1,0 +1,54 @@
+{
+  "storeOpen": true,
+  "announcement": "",
+  "whatsapp": "6281234567890",
+  "orderExpiryMinutes": 30,
+  "packages": [
+    {
+      "id": "p80",
+      "robux": 80,
+      "price": 14500
+    },
+    {
+      "id": "p400",
+      "robux": 400,
+      "price": 68000
+    },
+    {
+      "id": "p800",
+      "robux": 800,
+      "price": 132000
+    },
+    {
+      "id": "p1700",
+      "robux": 1700,
+      "price": 275000
+    }
+  ],
+  "customRate": 135,
+  "customStep": 100,
+  "customMin": 100,
+  "customMax": 50000,
+  "stockEnabled": true,
+  "stock": 36800,
+  "stockAutoDeduct": true,
+  "stockUpdatedAt": 1796990117569,
+  "siteUrl": "",
+  "turnstileSiteKey": "",
+  "payment": {
+    "qrisImage": "/assets/qris-placeholder.svg",
+    "qrisNote": "Scan QRIS lalu bayar tepat sesuai total.",
+    "banks": [
+      {
+        "bank": "BCA",
+        "number": "0000000000",
+        "name": "GANTI NAMA PEMILIK REKENING"
+      },
+      {
+        "bank": "BRI",
+        "number": "0000000000",
+        "name": "GANTI NAMA PEMILIK REKENING"
+      }
+    ]
+  }
+}
